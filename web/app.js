@@ -355,20 +355,29 @@ function remainingToks(matched) {
 function evalAdds(index, doc, queryAdds) {
   const matched = [];
   const mentioned = [];
-  let missing = 0;
+  let unmatchedCount = 0;
+  let notIncludedCount = 0;
 
   for (const { key, isExtra } of queryAdds) {
-    if (!isExtra && inDishContent(index, doc, key)) {
+    const isIncluded = inDishContent(index, doc, key);
+
+    if (!isExtra && isIncluded) {
       mentioned.push(key);
       continue;
     }
 
     const match = matchOpt(index.doc_add[doc], key, index.addKeySets);
-    if (match) matched.push(match);
-    else missing += 1;
+    if (!match) {
+      unmatchedCount += 1;
+      continue;
+    }
+
+    matched.push(match);
+    if (isIncluded) mentioned.push(key);
+    else notIncludedCount += 1;
   }
 
-  const rank = [missing, matched.length, remainingToks(matched)];
+  const rank = [unmatchedCount, notIncludedCount, remainingToks(matched)];
   return { rank, matched, mentioned };
 }
 

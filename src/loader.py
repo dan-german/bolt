@@ -25,7 +25,7 @@ class Group:
     name: str
     type: str
     is_required: bool
-    options: dict[int, Option]
+    options: list[Option]
     min: int | None = None
     max: int | None = None
 
@@ -38,28 +38,28 @@ class Dish:
     restaurant_id: int
     city: str
     description: str
-    option_groups: dict[int, Group]
+    groups: list[Group]
 
 
 def _collect_groups(item: dict):
-    option_groups = {}
+    option_groups = []
     for group in item["options"]:
-        option_values = {}
+        option_values = []
         for option in group["values"]:
-            option_values[option["id"]] = Option(option["id"],
-                                                 option["name"],
-                                                 group["id"],
-                                                 group["name"],
-                                                 option["price_eur"],
-                                                 option["min"],
-                                                 option["max"])
-        option_groups[group["id"]] = Group(group["id"],
-                                           group["name"],
-                                           group["type"],
-                                           group["is_required"],
-                                           option_values,
-                                           group["min"],
-                                           group["max"])
+            option_values.append(Option(option["id"],
+                                        option["name"],
+                                        group["id"],
+                                        group["name"],
+                                        option["price_eur"],
+                                        option["min"],
+                                        option["max"]))
+        option_groups.append(Group(group["id"],
+                                   group["name"],
+                                   group["type"],
+                                   group["is_required"],
+                                   option_values,
+                                   group["min"],
+                                   group["max"]))
     return option_groups
 
 
@@ -120,5 +120,5 @@ def _load_dishes(paths: list[str]) -> dict[int, Dish]:
 if __name__ == "__main__":
     dishes = load_dishes()
     for val in dishes.values():
-        print(val.option_groups)
+        print(val.groups)
         break
