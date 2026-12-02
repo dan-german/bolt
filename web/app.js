@@ -227,28 +227,47 @@ function taggerPredict(model, text) {
   return { words, tags, query: decode(words, tags) };
 }
 
+function needsSpace(previousWord, word) {
+  return !CLOSE_PUNCTUATION.has(word) && !OPEN_PUNCTUATION.has(previousWord);
+}
+
+function tokenRole(tag) {
+  if (tag.endsWith("SUBJECT")) return "subject";
+  if (tag.endsWith("ADDITION")) return "addition";
+  if (tag.endsWith("REMOVAL")) return "removal";
+  return null;
+}
+
 function renderTokens(prediction) {
   tokenPreview.replaceChildren();
   const { words, tags } = prediction;
   let previous = "";
 
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i];
+  for (let i = 0; i < words.length;) {
+    const tag = tags[i];
+    const role = tokenRole(tag);
 
-    if (i > 0 && !CLOSE_PUNCTUATION.has(word) &&
-      !OPEN_PUNCTUATION.has(previous)) {
-      tokenPreview.append(" ");
+    // a span is a B-ROLE token plus the following I-ROLE tokens of that role,
+    // so its outline covers the whitespace between them
+    let end = i;
+    if (role && tag.startsWith("B-")) {
+      const continuation = `I-${tag.slice(2)}`;
+      while (end + 1 < words.length && tags[end + 1] === continuation) {
+        end += 1;
+      }
     }
 
+    if (i > 0 && needsSpace(previous, words[i])) tokenPreview.append(" ");
+
     const span = document.createElement("span");
-    span.className = "token";
-    const tag = tags[i];
-    if (tag.endsWith("SUBJECT")) span.classList.add("subject");
-    else if (tag.endsWith("ADDITION")) span.classList.add("addition");
-    else if (tag.endsWith("REMOVAL")) span.classList.add("removal");
-    span.textContent = word;
+    span.className = role ? `token ${role}` : "token";
+    for (let j = i; j <= end; j++) {
+      if (j > i && needsSpace(words[j - 1], words[j])) span.append(" ");
+      span.append(words[j]);
+    }
     tokenPreview.append(span);
-    previous = word;
+    previous = words[end];
+    i = end + 1;
   }
 }
 
