@@ -19,17 +19,17 @@
   <h1>Our corpus</h1>
   <p><b>123,060</b> dishes from Tallinn, Riga, and Vilnius.</p>
   <p><b>865,511</b> option-dish instances across <b>200,726</b> option-group instances.</p>
-  <p><b>7,318</b> distinct group definitions. <b>5,393</b> repeat, mostly within one restaurant or chain. (<a
-      target="_blank" rel="noopener"
+  <p><b>7,318</b> distinct group definitions. <b>5,393</b> repeat, mostly within one venue or chain. (<a target="_blank"
+      rel="noopener"
       href="https://github.com/dan-german/bolt/blob/main/extra/data_report.py"><code>extra/data_report.py</code></a>)
   </p>
   <h1>Option classification</h1>
-  <p>Menus don't label options as additions/removals, so we classify them using clues from the
-    data.
-    We use an LLM to produce <b>silver labels</b> (<a target="_blank" rel="noopener"
+  <p>Our menus don't explicitly label options as additions/removals, so we use an LLM to produce <b>silver labels</b>
+    (<a target="_blank" rel="noopener"
       href="https://github.com/dan-german/bolt/blob/main/extra/llm_labeler.py"><code>extra/llm_labeler.py</code></a>),
-    then compare our hand-written rules against
-    them:</p>
+    then compare our <b>hand-written</b> rules against them. We pool all options from each distinct group definition and
+    make a confusion matrix:
+  </p>
   <figure class="table-figure">
     <table>
       <thead>
@@ -84,14 +84,12 @@
       </tbody>
     </table>
     <figcaption>
-      <p>Option values, weighted per unique option-group definition. Each rule builds on the rule above it.</p>
-      <p>We prioritize <b>precision over recall</b>: showing an unwanted modification is worse than missing a wanted
+      <p>Each rule builds on the rule above it. We prioritize <b>precision over recall</b>: showing an unwanted
+        modification is worse than missing a wanted
         one.</p>
     </figcaption>
   </figure>
-  <p>We also weight the same confusion matrix per unique dish and unique restaurant, so big
-    chains don't dominate recall.
-    Further rules add complexity with diminishing returns, so we stop here.
+  <p>Further rules add complexity with diminishing returns. We also weight the matrix by unique dish and unique venue.
     (<a target="_blank" rel="noopener"
       href="https://github.com/dan-german/bolt/blob/main/extra/rule_report.py"><code>extra/rule_report.py</code></a>)
   </p>
@@ -134,7 +132,7 @@
   <p>We start with templates for the phrasings we expect users to type:
     <code>&lt;subject&gt; with no &lt;removal&gt;</code>,
     <code>&lt;subject&gt; with &lt;addition&gt;</code>, and so on.
-    We fill those templates with real subjects, additions, and removals from the corpus, generating
+    We fill those templates with real subjects, additions, and removals from our menus, generating
     <b>30,000</b> synthetic queries.
   </p>
   <h3>Debugging ambiguity (<a target="_blank" rel="noopener"
