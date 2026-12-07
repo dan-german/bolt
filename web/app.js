@@ -7,6 +7,17 @@ const K1 = 1.2;
 const B = 0.75;
 const LIMIT = 10;
 
+const EXAMPLES = [
+  "pizza with pineapple",
+  "pancakes with maple syrup",
+  "fries without salt",
+  "burger with extra cheese"
+];
+const TYPE_MS = 70;
+const DELETE_MS = 35;
+const HOLD_MS = 1400;
+const GAP_MS = 250;
+
 const GENERIC_BRAND_WORDS = new Set([
   "ravintola", "restaurant", "restaurang", "cafe", "pizzeria",
   "pizza", "sushi", "burger", "grill", "kebab", "thai",
@@ -561,8 +572,46 @@ async function search() {
 
 input.addEventListener("input", search);
 
+// type example queries into the placeholder until the user takes over
+function animatePlaceholder() {
+  let example = 0;
+  let char = 0;
+  let deleting = false;
+  let stopped = false;
+
+  const stop = () => {
+    stopped = true;
+  };
+  input.addEventListener("input", stop, { once: true });
+  input.addEventListener("keydown", stop, { once: true });
+
+  input.placeholder = "";
+
+  function tick() {
+    if (stopped || input.value) return;
+    const text = EXAMPLES[example];
+    char += deleting ? -1 : 1;
+    input.placeholder = text.slice(0, char);
+
+    let delay = deleting ? DELETE_MS : TYPE_MS;
+    if (!deleting && char === text.length) {
+      deleting = true;
+      delay = HOLD_MS;
+    } else if (deleting && char === 0) {
+      deleting = false;
+      example = (example + 1) % EXAMPLES.length;
+      delay = GAP_MS;
+    }
+    setTimeout(tick, delay);
+  }
+
+  setTimeout(tick, GAP_MS);
+}
+
 const initialQuery = new URLSearchParams(location.search).get("q");
 if (initialQuery) {
   input.value = initialQuery;
   search();
+} else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  animatePlaceholder();
 }
