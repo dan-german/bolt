@@ -1,5 +1,6 @@
 :root {
   --sans: system-ui, -apple-system, sans-serif;
+  --serif: Georgia, "Times New Roman", Times, serif;
   --addition: #2d9842;
   --removal: #b93b3b;
   --link: #2b4c7e;
@@ -11,7 +12,7 @@ body {
   margin: 0 auto;
   padding: 2rem 1rem;
   box-sizing: border-box;
-  font-family: Georgia, "Times New Roman", Times, serif;
+  font-family: var(--serif);
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -86,7 +87,8 @@ a>code:hover {
 }
 
 .tokens:empty,
-.metrics:empty {
+.metrics:empty,
+#status:empty {
   display: none;
 }
 
@@ -166,27 +168,70 @@ a>code:hover {
   color: #9a6a00;
 }
 
-.modifiers {
-  margin-top: 0.15rem;
-  font-size: 0.9rem;
-}
-
 .metrics {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+  margin: 0.6rem 0 0.25rem;
+  font-size: 0.8rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.mod-mentioned {
+#results {
+  margin: 0;
+  padding-left: 2.3rem;
+}
+
+#results li {
+  padding: 0.55rem 0;
+  border-top: 1px solid #e6e6e6;
+}
+
+#results li:first-child {
+  border-top: 0;
+}
+
+#results li::marker {
+  content: counter(list-item) ".\2003";
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.result-dish {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.result-meta {
+  margin-top: 0.1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.result-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+}
+
+.chip {
+  padding: 0.12em 0.5em;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.chip-in {
+  background: #eef3fb;
   color: var(--link);
 }
 
-.mod-add {
+.chip-add {
+  background: #e9f6e9;
   color: var(--addition);
 }
 
-.mod-rem {
+.chip-rem {
+  background: #fbeaea;
   color: var(--removal);
 }
 
@@ -236,7 +281,7 @@ th,
 td {
   padding: 0.28rem 0.55rem;
   border: 0;
-  border-bottom: 1px solid #f1f1f1;
+  border-bottom: 3px solid #fff;
 }
 
 thead th {
@@ -255,6 +300,11 @@ thead tr:first-child th {
   border-bottom: 0;
 }
 
+/* The RULE cell spans both header rows, so give it the header/body gap too */
+thead tr:first-child th:first-child {
+  border-bottom: 3px solid #fff;
+}
+
 thead tr:first-child th:nth-child(2) {
   color: var(--addition);
 }
@@ -264,7 +314,7 @@ thead tr:first-child th:nth-child(3) {
 }
 
 thead tr:nth-child(2) th {
-  border-bottom: 2px solid #fff;
+  border-bottom: 3px solid #fff;
 }
 
 tbody td {
