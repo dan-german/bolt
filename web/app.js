@@ -519,7 +519,7 @@ function render(index, hits, query, stats) {
   renderMetrics(stats);
 
   if (hits.length === 0) {
-    status.textContent = `No matches for “${query}”.`;
+    status.textContent = `No matches for "${query}".`;
     return;
   }
 
