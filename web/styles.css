@@ -226,6 +226,7 @@ thead th {
 
 tbody td:nth-child(n+2) {
   text-align: center;
+  vertical-align: middle;
 }
 
 /* Rule column */
